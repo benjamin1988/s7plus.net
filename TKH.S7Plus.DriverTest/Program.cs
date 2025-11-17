@@ -20,14 +20,15 @@ using var loggerFactory = LoggerFactory.Create(builder =>
 });
 
 IS7Driver driver = new S7Driver(loggerFactory.CreateLogger<S7Client>());
+await driver.Connect("192.168.1.10", 102);
+
 driver.SetTimeout(TimeSpan.FromSeconds(5));
-await driver.Connect("192.168.178.140", 102);
 Console.WriteLine("Hello World!");
 
 await driver.SetVariable(new S7AbsoluteAddress(1, 9), new S7VariableBool(true));
 
 List<Datablock> datablocks = await driver.GetDatablocks();
-VariableInfo? variableInfo = await driver.GetVariableInfoBySymbol("DB1.TEST_DINT", datablocks);
+VariableInfo? variableInfo = await driver.GetVariableInfoBySymbol("testdb", datablocks);
 
 var variableResult = await driver.GetVariable(variableInfo!.Address);
 

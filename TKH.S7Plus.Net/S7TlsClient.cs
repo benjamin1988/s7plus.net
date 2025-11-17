@@ -22,6 +22,7 @@
 
 using Org.BouncyCastle.Tls;
 using Org.BouncyCastle.Tls.Crypto.Impl.BC;
+using System;
 using System.Collections.Generic;
 using System.Net.Security;
 
@@ -29,6 +30,8 @@ namespace TKH.S7Plus.Net
 {
     public class S7TlsClient : AbstractTlsClient
     {
+        
+
         private readonly S7TlsAuthentication _authentication;
 
         public S7TlsClient() : base(new BcTlsCrypto())

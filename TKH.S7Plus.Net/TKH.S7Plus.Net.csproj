@@ -20,7 +20,13 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Include="../README.md" Pack="true" PackagePath="\"/>
+    <None Include="../README.md" Pack="true" PackagePath="\" />
 </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\S7-Connector\HarpoS7.PoC\HarpoS7.PoC.csproj" />
+    <ProjectReference Include="..\..\S7-Connector\HarpoS7.PublicKeys\HarpoS7.PublicKeys.csproj" />
+    <ProjectReference Include="..\..\S7-Connector\HarpoS7\HarpoS7.csproj" />
+  </ItemGroup>
 
 </Project>

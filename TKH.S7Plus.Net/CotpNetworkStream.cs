@@ -44,6 +44,10 @@ namespace TKH.S7Plus.Net
             _networkStream = networkStream ?? throw new ArgumentNullException(nameof(networkStream));
         }
 
+        public bool SslEnabled { get { return _ssl; } }
+
+        public NetworkStream NetworkStream { get { return _networkStream; } }
+
         public async Task EnableSsl(TimeSpan timeout)
         {
             if (_ssl)
@@ -113,6 +117,7 @@ namespace TKH.S7Plus.Net
                 }
                 else
                 {
+
                     WriteCotp(bufferData, 0, bufferData.Length);
                 }
             }
@@ -244,6 +249,7 @@ namespace TKH.S7Plus.Net
 
         private void WriteCotp(byte[] buffer, int offset, int count)
         {
+            bool addHeader = CheckAddHeader(buffer, count);
             int totalLength = count + 7;
 
             // Wrap the buffer in a COTP header before sending
@@ -253,11 +259,40 @@ namespace TKH.S7Plus.Net
             0x02, 0xF0, 0x80,                                           // COTP TPDU (indicates data packet)
             };
 
-            byte[] cotpWrappedMessage = new byte[cotpHeader.Length + count];
-            Array.Copy(cotpHeader, 0, cotpWrappedMessage, 0, cotpHeader.Length);
-            Array.Copy(buffer, offset, cotpWrappedMessage, cotpHeader.Length, count);
+            byte[] cotpWrappedMessage = new byte[(addHeader) ? cotpHeader.Length + count : count];
 
-            _networkStream.Write(cotpWrappedMessage, 0, cotpWrappedMessage.Length);
+
+            if (addHeader)
+            {
+
+                Array.Copy(cotpHeader, 0, cotpWrappedMessage, 0, cotpHeader.Length);
+                Array.Copy(buffer, offset, cotpWrappedMessage, cotpHeader.Length, count);
+            }
+            else
+            {
+                Array.Copy(buffer, offset, cotpWrappedMessage, 0, count);
+            }
+
+            _networkStream.Write(cotpWrappedMessage);
+        }
+
+        private bool CheckAddHeader(byte[] buffer, int count)
+        {
+            bool addHeader = false;
+            // Wrap the buffer in a COTP header before sending
+            byte[] cotpHeader = new byte[]
+            {
+                0x03, 0x00, (byte)(count >> 8), (byte)count,    // COTP Header (3 bytes of COTP header + length)
+                0x02, 0xF0, 0x80,                                           // COTP TPDU (indicates data packet)
+            };
+
+            for (int i = 0; i < cotpHeader.Length; i++)
+            {
+                addHeader = buffer[i] != cotpHeader[i];
+                if (addHeader)
+                    break;
+            }
+            return addHeader;
         }
 
         public void Dispose()
